@@ -27,7 +27,7 @@ export function Introduction({ sections, onGo }) {
             <h1 id="section-title" className="text-4xl font-bold tracking-tight md:text-5xl">
               How AI Thinks
             </h1>
-            <p className="max-w-xl text-lg leading-relaxed opacity-95">{WELCOME}</p>
+            <p data-speak className="max-w-xl text-lg leading-relaxed opacity-95">{WELCOME}</p>
             <div className="flex flex-wrap gap-3 pt-2">
               <Button size="lg" variant="secondary" className="h-11 px-5 text-base" onClick={() => onGo(activities[0].id)}>
                 Start exploring <ArrowRight />

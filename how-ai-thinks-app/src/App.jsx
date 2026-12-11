@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react"
-import { ArrowLeft, ArrowRight, Bot, BookOpen, Contrast, GraduationCap, Home, Puzzle, TextCursorInput, Users, Volume2, VolumeX } from "lucide-react"
+import { ArrowLeft, ArrowRight, Bot, BookOpen, Contrast, Square, TriangleAlert, X, GraduationCap, Home, Puzzle, TextCursorInput, Users, Volume2, VolumeX } from "lucide-react"
 import { AllieAvatar } from "@/components/Allie"
 import { Button } from "@/components/ui/button"
 import { Progress } from "@/components/ui/progress"
@@ -45,6 +45,11 @@ function AccessibilityToolbar() {
           <span className="hidden sm:inline">Read aloud</span>
         </Button>
       )}
+      {a11y.speaking && (
+        <Button variant="outline" className="h-10 px-3" onClick={a11y.stop} aria-label="Stop reading">
+          <Square className="fill-current" /> <span className="hidden sm:inline">Stop</span>
+        </Button>
+      )}
       <Button variant="outline" className="h-10 w-11 font-bold" onClick={a11y.decreaseFont} disabled={!a11y.canDecrease} aria-label="Make text smaller">
         A-
       </Button>
@@ -65,7 +70,12 @@ function AccessibilityToolbar() {
 }
 
 export default function App() {
-  const { stop } = useAccessibility()
+  const { stop, speak, speechOn, speechError, clearSpeechError } = useAccessibility()
+  // Latest speech settings, read by the page-change effect without re-running it.
+  const speechRef = useRef({ speechOn, speak, stop })
+  useEffect(() => {
+    speechRef.current = { speechOn, speak, stop }
+  }, [speechOn, speak, stop])
   const [active, setActive] = useState(sectionFromHash)
   const [visited, setVisited] = useState(() => new Set([sectionFromHash()]))
   const mainRef = useRef(null)
@@ -86,16 +96,25 @@ export default function App() {
     return () => window.removeEventListener("hashchange", onHash)
   }, [])
 
-  // On section change: stop speech, scroll up, move focus to the content for keyboard/screen-reader users.
+  // On section change: read the new page (if Read aloud is on), scroll up, and move focus
+  // to the content for keyboard/screen-reader users.
   useEffect(() => {
-    stop()
     if (firstRender.current) {
       firstRender.current = false
       return
     }
+    const speech = speechRef.current
+    if (speech.speechOn) {
+      const main = mainRef.current
+      const title = main?.querySelector("h1")?.textContent ?? ""
+      const intro = main?.querySelector("[data-speak]")?.textContent ?? ""
+      speech.speak(`${title}. ${intro}`)
+    } else {
+      speech.stop()
+    }
     window.scrollTo({ top: 0, behavior: "smooth" })
     mainRef.current?.focus({ preventScroll: true })
-  }, [active, stop])
+  }, [active])
 
   function go(id) {
     window.location.hash = id
@@ -118,6 +137,18 @@ export default function App() {
           <AccessibilityToolbar />
         </div>
       </header>
+
+      {speechError && (
+        <div role="alert" className="mx-auto mt-4 flex max-w-7xl items-start gap-3 px-4">
+          <div className="tinted flex flex-1 items-start gap-3 rounded-2xl border-2 border-coral bg-coral/15 p-4 text-base">
+            <TriangleAlert className="mt-0.5 size-5 shrink-0" aria-hidden="true" />
+            <p className="flex-1"><strong>Read aloud isn't working.</strong> {speechError}</p>
+            <Button variant="ghost" size="icon-sm" onClick={clearSpeechError} aria-label="Dismiss">
+              <X />
+            </Button>
+          </div>
+        </div>
+      )}
 
       <div className="mx-auto flex max-w-7xl gap-8 px-4 py-6">
         <nav aria-label="Lessons" className="hidden w-60 shrink-0 lg:block">

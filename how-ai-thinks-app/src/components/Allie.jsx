@@ -36,7 +36,7 @@ export function AllieSays({ children, speech, mood, className }) {
       <AllieAvatar mood={mood} />
       <div className="relative flex-1 rounded-2xl rounded-tl-sm border-2 border-allie/30 bg-card px-4 py-3 shadow-sm">
         <p className="mb-1 font-heading text-sm font-semibold text-allie">Allie says</p>
-        <div className="text-base leading-relaxed">{children}</div>
+        <div data-speak className="text-base leading-relaxed">{children}</div>
         {speechSupported && text && (
           <Button
             variant="ghost"
