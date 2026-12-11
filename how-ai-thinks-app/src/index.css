@@ -160,6 +160,28 @@ h1, h2, h3, h4 { font-family: var(--font-heading); }
 @keyframes pop-in { from { opacity: 0; transform: scale(.85) translateY(4px); } to { opacity: 1; transform: none; } }
 .pop-in { animation: pop-in .25s ease-out both; }
 
+/* Allie's eyes: a quick blink every ~5s (sometimes a double blink), and a slow glance around. */
+.allie .allie-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: allie-blink 5s infinite var(--blink-delay, 0s);
+}
+.allie .allie-look {
+  animation: allie-look 9s ease-in-out infinite var(--look-delay, 0s);
+}
+@keyframes allie-blink {
+  0%, 44%, 49%, 92%, 95%, 98%, 100% { transform: scaleY(1); }
+  46.5%, 93.5%, 96.5% { transform: scaleY(0.1); }
+}
+@keyframes allie-look {
+  0%, 18%, 100% { transform: translate(0, 0); }
+  24%, 38% { transform: translate(-2.5px, 0.5px); }
+  44%, 58% { transform: translate(0, 0); }
+  64%, 78% { transform: translate(2.5px, -0.5px); }
+  84% { transform: translate(0, 0); }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .allie .allie-blink, .allie .allie-look { animation: none !important; }
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
